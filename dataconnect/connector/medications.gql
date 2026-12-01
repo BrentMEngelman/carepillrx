@@ -1,0 +1,122 @@
+query ListMyMedications(
+  $limit: Int!
+  $offset: Int!
+) @auth(level: USER) {
+  medications(
+    where: { userUid: { eq_expr: "auth.uid" } }
+    orderBy: [{ createdAt: DESC }]
+    limit: $limit
+    offset: $offset
+  ) {
+    id
+    name
+    dosage
+    kind
+    frequency
+    notes
+    createdAt
+    updatedAt
+  }
+}
+
+query SearchMyMedications(
+  $search: String!
+  $limit: Int!
+  $offset: Int!
+) @auth(level: USER) {
+  medications(
+    where: {
+      userUid: { eq_expr: "auth.uid" }
+      name: { contains: $search }
+    }
+    orderBy: [{ createdAt: DESC }]
+    limit: $limit
+    offset: $offset
+  ) {
+    id
+    name
+    dosage
+    kind
+    frequency
+    notes
+    createdAt
+    updatedAt
+  }
+}
+
+query GetMyMedication($id: UUID!) @auth(level: USER) {
+  medications(
+    where: {
+      id: { eq: $id }
+      userUid: { eq_expr: "auth.uid" }
+    }
+    limit: 1
+  ) {
+    id
+    name
+    dosage
+    kind
+    frequency
+    notes
+    createdAt
+    updatedAt
+  }
+}
+
+mutation CreateMyMedication(
+  $name: String!
+  $dosage: String!
+  $kind: MedicationKind!
+  $frequency: MedicationFrequency!
+  $notes: String
+) @auth(level: USER) {
+  medication_insert(
+    data: {
+      userUid_expr: "auth.uid"
+      name: $name
+      dosage: $dosage
+      kind: $kind
+      frequency: $frequency
+      notes: $notes
+      createdAt_expr: "request.time"
+      updatedAt_expr: "request.time"
+    }
+  )
+}
+
+mutation UpdateMyMedication(
+  $id: UUID!
+  $name: String!
+  $dosage: String!
+  $kind: MedicationKind!
+  $frequency: MedicationFrequency!
+  $notes: String
+) @auth(level: USER) {
+  medication_update(
+    first: {
+      where: {
+        id: { eq: $id }
+        userUid: { eq_expr: "auth.uid" }
+      }
+    }
+    data: {
+      name: $name
+      dosage: $dosage
+      kind: $kind
+      frequency: $frequency
+      notes: $notes
+      updatedAt_expr: "request.time"
+    }
+  )
+}
+
+mutation DeleteMyMedication($id: UUID!) @auth(level: USER) {
+  medication_delete(
+    first: {
+      where: {
+        id: { eq: $id }
+        userUid: { eq_expr: "auth.uid" }
+      }
+    }
+  )
+}

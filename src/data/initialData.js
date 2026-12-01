@@ -47,6 +47,22 @@ export const INITIAL_MEDICATIONS = [
     frequency: "Bedtime",
     notes: "Take 30 mins before sleep",
   },
+  {
+    id: "7",
+    name: "Magnesium",
+    dosage: "400mg",
+    type: "Supplement",
+    frequency: "Evening",
+    notes: "Supports muscle and nerve function",
+  },
+  {
+    id: "8",
+    name: "Zinc",
+    dosage: "25mg",
+    type: "Supplement",
+    frequency: "Morning",
+    notes: "Supports immune function",
+  },
 ];
 
 export const KNOWN_INTERACTIONS = [

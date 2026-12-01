@@ -1,0 +1,6 @@
+specVersion: "v1"
+connectorId: carepillrx
+generate:
+  javascriptSdk:
+    outputDir: ../../src/generated/dataconnect
+    package: "@carepillrx/dataconnect"

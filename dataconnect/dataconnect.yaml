@@ -1,0 +1,12 @@
+specVersion: "v1"
+serviceId: carepill-rx-service
+location: us-east4
+schema:
+  source: schema
+  datasource:
+    postgresql:
+      database: carepillrxdata
+      cloudSql:
+        instanceId: carepill-rx-instance
+connectorDirs:
+  - connector

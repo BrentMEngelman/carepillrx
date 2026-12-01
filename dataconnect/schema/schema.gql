@@ -1,0 +1,23 @@
+enum MedicationKind {
+  PRESCRIPTION
+  SUPPLEMENT
+}
+
+enum MedicationFrequency {
+  MORNING
+  NOON
+  EVENING
+  BEDTIME
+}
+
+type Medication @table {
+  id: UUID! @default(expr: "uuidV4()")
+  userUid: String!
+  name: String! @col(dataType: "varchar(120)")
+  dosage: String! @col(dataType: "varchar(80)")
+  kind: MedicationKind!
+  frequency: MedicationFrequency!
+  notes: String @col(dataType: "varchar(500)")
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
