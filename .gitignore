@@ -24,4 +24,4 @@ dist-ssr
 *.sw?
 .env
 .scrap
-.env.example
+*.example
