@@ -1,4 +1,5 @@
 import { auth } from "../../firebase/client.js";
+import { createMedicationApiError } from "./medicationApiErrors.js";
 
 async function request(path, { method = "GET", body } = {}) {
   const user = auth?.currentUser;
@@ -25,15 +26,25 @@ async function request(path, { method = "GET", body } = {}) {
     throw error;
   }
 
-  const payload = await response.json().catch(() => null);
+  const contentType = response.headers.get("content-type") || "";
+  const payload = contentType.includes("application/json")
+    ? await response.json().catch(() => null)
+    : null;
   if (!response.ok) {
-    const error = new Error(
-      payload?.error?.message || "The medication request could not be completed.",
+    throw createMedicationApiError(
+      response.status,
+      payload,
+      response.headers.get("x-vercel-id"),
     );
-    error.code = payload?.error?.code || "unknown";
-    throw error;
   }
-  return payload?.data;
+  if (!payload || typeof payload !== "object" || !("data" in payload)) {
+    throw createMedicationApiError(
+      response.status,
+      null,
+      response.headers.get("x-vercel-id"),
+    );
+  }
+  return payload.data;
 }
 
 function getListPath(options = {}) {

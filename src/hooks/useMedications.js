@@ -1,48 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth/useAuth";
 import { medicationsRepository } from "../services/repositories/medicationsRepository.js";
+import { getMedicationUserMessage } from "../services/medications/medicationApiErrors.js";
 
 const PAGE_SIZE = 50;
 
-function getErrorCode(error) {
-  return typeof error?.code === "string" ? error.code : "unknown";
-}
-
-function getUserMessage(error, operation) {
-  const code = getErrorCode(error);
-
-  if (code === "invalid-medication") return error.message;
-  if (code === "not-found") {
-    return "That medication could not be found or may no longer be available.";
-  }
-  if (code.includes("unauthenticated")) {
-    return "Your sign-in has expired. Sign in again to access your medication list.";
-  }
-  if (code.includes("permission-denied")) {
-    return "Your account could not access this medication list. Sign in again and retry.";
-  }
-  if (
-    code.includes("unavailable") ||
-    code.includes("network") ||
-    code.includes("timeout") ||
-    code.includes("database-authentication") ||
-    code.includes("database-permission")
-  ) {
-    return "We couldn't connect to your medication list. Check your connection and try again.";
-  }
-
-  const messages = {
-    load: "We couldn't load your medication list. Please try again.",
-    save: "We couldn't save that medication. Please review the details and try again.",
-    update: "We couldn't update that medication. Please try again.",
-    delete: "We couldn't remove that medication. Please try again.",
-  };
-  return messages[operation] || "We couldn't complete that request. Please try again.";
-}
-
 function logFailure(operation, error) {
   console.error(`Medication ${operation} failed.`, {
-    code: getErrorCode(error),
+    code: typeof error?.code === "string" ? error.code : "unknown",
+    ...(Number.isInteger(error?.status) ? { status: error.status } : {}),
+    ...(error?.requestId ? { requestId: error.requestId } : {}),
   });
 }
 
@@ -93,7 +60,7 @@ export function useMedications() {
         setResolvedOwnerId(userId);
         setErrorOwnerId(userId);
         logFailure("load", loadError);
-        setError(getUserMessage(loadError, "load"));
+        setError(getMedicationUserMessage(loadError, "load"));
       }
       return false;
     } finally {
@@ -138,7 +105,7 @@ export function useMedications() {
       return true;
     } catch (mutationError) {
       logFailure(operation, mutationError);
-      setError(getUserMessage(mutationError, operation));
+      setError(getMedicationUserMessage(mutationError, operation));
       return false;
     } finally {
       setIsSaving(false);
