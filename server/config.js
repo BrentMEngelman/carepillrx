@@ -12,7 +12,9 @@ export function getServerConfig(env = process.env) {
     (key) => typeof env[key] !== "string" || !env[key].trim(),
   );
   const firebaseProjectId = (
-    env.VITE_FIREBASE_PROJECT_ID || env.GOOGLE_CLOUD_PROJECT || ""
+    env.VITE_FIREBASE_PROJECT_ID ||
+    env.GOOGLE_CLOUD_PROJECT ||
+    ""
   ).trim();
 
   if (!firebaseProjectId) {
@@ -30,7 +32,9 @@ export function getServerConfig(env = process.env) {
   const port = Number(env.PORT || 3001);
 
   if (!/^[a-zA-Z0-9.-]+$/.test(host)) {
-    throw new Error("DATABASE_HOST must be a hostname without a scheme or port.");
+    throw new Error(
+      "DATABASE_HOST must be a hostname without a scheme or port.",
+    );
   }
   if (!/^[a-zA-Z0-9_-]+$/.test(databaseName)) {
     throw new Error("DATABASE_NAME contains unsupported characters.");
@@ -41,10 +45,10 @@ export function getServerConfig(env = process.env) {
 
   return Object.freeze({
     databaseHost: host,
-    databaseName,
+    databaseName: databaseName,
     databaseUser: env.DATABASE_USER,
     databasePassword: env.DATABASE_PASSWORD,
-    firebaseProjectId,
+    firebaseProjectId: env.VITE_FIREBASE_PROJECT_ID || env.GOOGLE_CLOUD_PROJECT,
     port,
   });
 }
