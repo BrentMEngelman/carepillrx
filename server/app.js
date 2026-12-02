@@ -1,7 +1,11 @@
 import express from "express";
 import { verifyFirebaseIdToken } from "./auth/firebaseTokens.js";
 import { getMongoDatabase } from "./db/mongoClient.js";
-import { apiErrorHandler, notFoundHandler } from "./errors.js";
+import {
+  apiErrorHandler,
+  asyncHandler,
+  notFoundHandler,
+} from "./errors.js";
 import { createRequireAuth } from "./middleware/requireAuth.js";
 import { createMedicationsRouter } from "./routes/medications.js";
 import { createProfilesRouter } from "./routes/profiles.js";
@@ -16,9 +20,14 @@ export function createApp({
   app.disable("x-powered-by");
   app.use(express.json({ limit: "32kb" }));
 
-  app.get("/api/health", (req, res) => {
-    res.json({ status: "ok" });
-  });
+  app.get(
+    "/api/health",
+    asyncHandler(async (req, res) => {
+      const database = await getDatabase();
+      await database.command({ ping: 1 });
+      res.json({ status: "ok", database: "connected" });
+    }),
+  );
 
   app.use("/api/profile", requireAuth, createProfilesRouter(getDatabase));
   app.use(

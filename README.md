@@ -84,6 +84,11 @@ do not enter or transmit protected health information.
   the database connection are unavailable. Run `npm start` to start the API.
   Production hosting must serve the Vite build separately and route `/api` to
   this server; Vite's development proxy is not a production proxy.
+- Vercel deployments use `api/[...path].js` to route `/api/*` requests into the
+  Express API. Add the required unprefixed database variables and
+  `VITE_FIREBASE_PROJECT_ID` (or `GOOGLE_CLOUD_PROJECT`) in the Vercel project's
+  Environment Variables settings for each deployment environment, then
+  redeploy. Vercel does not read the developer's local `.env` file.
 - The existing `dataconnect/` configuration describes PostgreSQL Firebase Data
   Connect, not MongoDB. It is retained as legacy configuration but is no longer
   used by the app. No data migration is performed; migrate any existing SQL

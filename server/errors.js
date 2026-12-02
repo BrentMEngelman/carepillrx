@@ -58,6 +58,18 @@ function getErrorDetails(error) {
       message: "The database is temporarily unavailable. Please try again.",
     };
   }
+  if (
+    error?.message?.startsWith("Missing required server environment variables:") ||
+    error?.message?.startsWith("DATABASE_HOST must be") ||
+    error?.message?.startsWith("DATABASE_NAME contains") ||
+    error?.message?.startsWith("PORT must be")
+  ) {
+    return {
+      status: 503,
+      code: "server-configuration-error",
+      message: "The medication service is missing required server configuration.",
+    };
+  }
   if (error instanceof SyntaxError && error.status === 400) {
     return {
       status: 400,
@@ -89,12 +101,15 @@ export function apiErrorHandler(error, req, res, next) {
   }
 
   const details = getErrorDetails(error);
+  const configurationMessage =
+    details.code === "server-configuration-error" ? error.message : undefined;
   console.error("API request failed.", {
     code: details.code,
     method: req.method,
     path: req.path,
     errorName: error?.name || "Error",
     errorCode: error?.code,
+    ...(configurationMessage ? { configurationMessage } : {}),
   });
   res.status(details.status).json({
     error: { code: details.code, message: details.message },
