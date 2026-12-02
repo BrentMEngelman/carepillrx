@@ -40,7 +40,10 @@ test("database access failures are not presented as patient account permissions"
     },
   });
 
-  assert.match(getMedicationUserMessage(error, "load"), /could not access its database/);
+  assert.match(
+    getMedicationUserMessage(error, "load"),
+    /could not access its database/,
+  );
   assert.doesNotMatch(getMedicationUserMessage(error, "load"), /Your account/);
 });
 
@@ -48,5 +51,8 @@ test("unexpected server responses are distinguishable from ordinary load failure
   const error = createMedicationApiError(502, null);
 
   assert.equal(error.code, "api-unavailable");
-  assert.match(getMedicationUserMessage(error, "load"), /temporarily unavailable/);
+  assert.match(
+    getMedicationUserMessage(error, "load"),
+    /temporarily unavailable/,
+  );
 });

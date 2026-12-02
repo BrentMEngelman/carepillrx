@@ -89,6 +89,8 @@ do not enter or transmit protected health information.
   `VITE_FIREBASE_PROJECT_ID` (or `GOOGLE_CLOUD_PROJECT`) in the Vercel project's
   Environment Variables settings for each deployment environment, then
   redeploy. Vercel does not read the developer's local `.env` file.
+- The project requires Node.js 22.12 or newer for Firebase Admin's JWKS
+  dependencies. Ensure the Vercel runtime meets this minimum, then redeploy.
 - The existing `dataconnect/` configuration describes PostgreSQL Firebase Data
   Connect, not MongoDB. It is retained as legacy configuration but is no longer
   used by the app. No data migration is performed; migrate any existing SQL
