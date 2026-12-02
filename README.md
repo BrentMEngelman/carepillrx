@@ -91,6 +91,18 @@ do not enter or transmit protected health information.
   redeploy. Vercel does not read the developer's local `.env` file.
 - The project requires Node.js 22.12 or newer for Vite 8 and the server
   runtime. Ensure the Vercel runtime meets this minimum, then redeploy.
+- Firebase Admin is kept on the 13.x line because Firebase Admin 14 resolved
+  `jwks-rsa` 4 with `jose` 6. The JWKS CommonJS code tried to `require()` the
+  ESM-only `jose` package, causing Vercel to exit during function initialization
+  with `ERR_REQUIRE_ESM` before Express could handle any route. Firebase Admin
+  13.10 resolves `jwks-rsa` 3 and CommonJS-compatible `jose` 4. The Node version
+  requirement alone did not fix this dependency-format mismatch.
+- Verify a Vercel deployment by requesting `/api/health`; it should return HTTP
+  200 with `{"status":"ok","database":"connected"}`. A request to
+  `/api/medications` without a Firebase ID token should return HTTP 401, not a
+  function error. After signing in, the dashboard's medication request should
+  return HTTP 200. For a function failure, use
+  `vercel logs --request-id "<request-id>"` and inspect the runtime exception.
 - The existing `dataconnect/` configuration describes PostgreSQL Firebase Data
   Connect, not MongoDB. It is retained as legacy configuration but is no longer
   used by the app. No data migration is performed; migrate any existing SQL
